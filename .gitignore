@@ -1,0 +1,7 @@
+src/
+*.pyc
+__pycache__/
+.venv/
+.DS_Store
+*.duckdb
+.staticrypt.json

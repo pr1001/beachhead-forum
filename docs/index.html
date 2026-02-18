@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beachhead Archive</title>
+<style>
+:root {
+  --bg: #f5f5f0;
+  --surface: #ffffff;
+  --border: #c7d2e0;
+  --text: #1a1a1a;
+  --text-muted: #666;
+  --accent: #345487;
+  --accent-light: #4c77b6;
+  --header-bg: #345487;
+  --header-text: #fff;
+  --row-odd: #eef2f7;
+  --row-even: #f5f9fd;
+  --highlight: #dfe6ef;
+  --post-bg: #f5f9fd;
+  --post-header: #e4eaf2;
+  --sig-color: #333399;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: Verdana, Tahoma, Arial, sans-serif;
+  font-size: 10pt;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.5;
+}
+
+#app {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 10px;
+}
+
+/* Header */
+.site-header {
+  background: var(--header-bg);
+  color: var(--header-text);
+  padding: 12px 16px;
+  border-radius: 4px 4px 0 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.site-header h1 {
+  font-size: 14pt;
+  letter-spacing: -0.5px;
+}
+.site-header h1 span { opacity: 0.7; font-weight: normal; font-size: 10pt; }
+
+/* Nav */
+nav {
+  background: #598cc3;
+  padding: 6px 16px;
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+nav a {
+  color: #fff;
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 9pt;
+}
+nav a:hover { text-decoration: underline; }
+nav .search-box {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+nav input[type="text"] {
+  font-size: 9pt;
+  padding: 2px 6px;
+  border: 1px solid #345487;
+  border-radius: 2px;
+  width: 160px;
+}
+nav button {
+  font-size: 9pt;
+  padding: 2px 8px;
+  cursor: pointer;
+  background: var(--header-bg);
+  color: #fff;
+  border: 1px solid #234;
+  border-radius: 2px;
+}
+
+/* Breadcrumb */
+.breadcrumb {
+  padding: 8px 0;
+  font-size: 8.5pt;
+  color: var(--text-muted);
+}
+.breadcrumb a { color: var(--text); font-weight: bold; text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+/* Tables */
+.forum-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+.forum-table th {
+  background: var(--header-bg);
+  color: var(--header-text);
+  padding: 6px 10px;
+  text-align: left;
+  font-size: 9pt;
+}
+.forum-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 9pt;
+}
+.forum-table tr:nth-child(odd) td { background: var(--row-odd); }
+.forum-table tr:nth-child(even) td { background: var(--row-even); }
+.forum-table a { color: var(--accent); text-decoration: none; }
+.forum-table a:hover { text-decoration: underline; }
+.forum-table .num { text-align: center; width: 60px; }
+.forum-table .date { width: 140px; font-size: 8pt; color: var(--text-muted); }
+
+/* Category header */
+.cat-header {
+  background: #c2cfdf;
+  padding: 6px 10px;
+  font-weight: bold;
+  color: var(--accent-light);
+  border: 1px solid var(--border);
+  border-bottom: none;
+}
+
+/* Thread view */
+.post-container { margin-bottom: 12px; border: 1px solid var(--border); }
+.post-header {
+  background: var(--post-header);
+  padding: 6px 10px;
+  font-size: 8.5pt;
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+.post-body {
+  display: flex;
+  border-bottom: 1px solid #e0e0e0;
+}
+.post-author {
+  width: 150px;
+  min-width: 150px;
+  padding: 10px;
+  background: var(--row-odd);
+  border-right: 1px solid var(--border);
+  text-align: center;
+  font-size: 8.5pt;
+}
+.post-author .name { font-weight: bold; font-size: 10pt; color: #000033; margin-bottom: 4px; }
+.post-author .member-title { font-size: 8pt; color: var(--text-muted); margin-bottom: 4px; }
+.post-author img.avatar { max-width: 80px; max-height: 80px; margin-bottom: 6px; display: block; margin-left: auto; margin-right: auto; }
+.post-author .post-count { font-size: 8pt; color: var(--text-muted); }
+.post-content {
+  flex: 1;
+  padding: 10px 14px;
+  background: var(--post-bg);
+  font-size: 9pt;
+  line-height: 160%;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+.post-content .signature {
+  margin-top: 16px;
+  padding-top: 8px;
+  border-top: 1px dashed #ccc;
+  font-size: 7.5pt;
+  color: var(--sig-color);
+}
+
+/* Pagination */
+.pagination {
+  padding: 8px 0;
+  font-size: 9pt;
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.pagination a, .pagination span {
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  text-decoration: none;
+  color: var(--accent);
+}
+.pagination span.current {
+  background: var(--header-bg);
+  color: #fff;
+  font-weight: bold;
+}
+
+/* Members list */
+.member-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.member-card:nth-child(odd) { background: var(--row-odd); }
+.member-card:nth-child(even) { background: var(--row-even); }
+.member-card img { width: 48px; height: 48px; object-fit: cover; }
+.member-card .info { flex: 1; }
+.member-card .name { font-weight: bold; font-size: 11pt; }
+.member-card .stats { font-size: 8.5pt; color: var(--text-muted); }
+
+/* Stats */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.stat-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 16px;
+  text-align: center;
+}
+.stat-box .number { font-size: 24pt; font-weight: bold; color: var(--accent); }
+.stat-box .label { font-size: 9pt; color: var(--text-muted); }
+
+/* Search results */
+.search-result {
+  padding: 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.search-result .title { font-weight: bold; margin-bottom: 4px; }
+.search-result .title a { color: var(--accent); text-decoration: none; }
+.search-result .title a:hover { text-decoration: underline; }
+.search-result .meta { font-size: 8pt; color: var(--text-muted); margin-bottom: 4px; }
+.search-result .snippet { font-size: 9pt; }
+.search-result mark { background: #fff3a8; }
+
+/* About page */
+.about-content {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 20px;
+  line-height: 1.8;
+  font-size: 9.5pt;
+}
+.about-content h2 { color: var(--accent); margin: 16px 0 8px; font-size: 12pt; }
+.about-content h2:first-child { margin-top: 0; }
+.about-content p { margin-bottom: 10px; }
+.about-content code {
+  background: #eef2f7;
+  padding: 1px 4px;
+  border-radius: 2px;
+  font-size: 9pt;
+}
+.about-content ul { margin: 8px 0 12px 24px; }
+.about-content li { margin-bottom: 4px; }
+.about-content a { color: var(--accent); }
+
+/* Loading */
+.loading {
+  text-align: center;
+  padding: 40px;
+  color: var(--text-muted);
+}
+.loading::after {
+  content: '';
+  display: inline-block;
+  width: 20px; height: 20px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Footer */
+.site-footer {
+  text-align: center;
+  padding: 16px;
+  font-size: 8pt;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+  margin-top: 16px;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .post-body { flex-direction: column; }
+  .post-author { width: 100%; min-width: 0; border-right: none; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; text-align: left; padding: 8px; }
+  .post-author img.avatar { margin: 0; }
+  .stats-grid { grid-template-columns: 1fr; }
+  nav .search-box { margin-left: 0; width: 100%; }
+  nav input[type="text"] { flex: 1; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="loading" id="loading">Initializing...</div>
+</div>
+
+<script type="module">
+import * as duckdb from 'https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.29.0/+esm';
+
+// ── State ──
+let db, conn;
+const app = document.getElementById('app');
+const BASE = location.pathname.replace(/\/[^/]*$/, '');
+
+// ── Init DuckDB engine (no data yet) ──
+async function initEngine() {
+  const JSDELIVR_BUNDLES = duckdb.getJsDelivrBundles();
+  const bundle = await duckdb.selectBundle(JSDELIVR_BUNDLES);
+  const worker_url = URL.createObjectURL(
+    new Blob([`importScripts("${bundle.mainWorker}");`], { type: 'text/javascript' })
+  );
+  const worker = new Worker(worker_url);
+  const logger = new duckdb.ConsoleLogger();
+  db = new duckdb.AsyncDuckDB(logger, worker);
+  await db.instantiate(bundle.mainModule, bundle.pthreadWorker);
+}
+
+// ── Load a .duckdb file from an ArrayBuffer ──
+async function loadDatabase(buffer) {
+  await db.registerFileBuffer('beachhead.duckdb', new Uint8Array(buffer));
+  conn = await db.connect();
+  await conn.query("ATTACH 'beachhead.duckdb' AS forum (READ_ONLY)");
+  await conn.query("USE forum");
+
+  // Load emoticon filenames from the database
+  const emoRows = await query("SELECT image FROM ibf_emoticons");
+  for (const row of emoRows) {
+    if (row.image) EMOTICON_FILES.add(String(row.image));
+  }
+}
+
+// ── Drop zone UI ──
+function showDropZone() {
+  app.innerHTML = `
+    <header class="site-header">
+      <h1>Beachhead Archive <span>read-only</span></h1>
+    </header>
+    <div id="dropzone" style="
+      margin: 40px auto;
+      max-width: 500px;
+      border: 3px dashed var(--border);
+      border-radius: 12px;
+      padding: 60px 40px;
+      text-align: center;
+      background: var(--surface);
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    ">
+      <div style="font-size: 36pt; margin-bottom: 12px; opacity: 0.4">&#128451;</div>
+      <div style="font-size: 12pt; font-weight: bold; color: var(--accent); margin-bottom: 8px">
+        Drop beachhead.duckdb here
+      </div>
+      <div style="font-size: 9pt; color: var(--text-muted); margin-bottom: 16px">
+        or click to select the file
+      </div>
+      <input type="file" id="file-input" accept=".duckdb" style="display:none">
+      <div id="drop-status" style="font-size: 9pt; color: var(--text-muted); margin-top: 8px"></div>
+    </div>
+    <div style="text-align:center;font-size:8.5pt;color:var(--text-muted);margin-top:16px">
+      The database file is loaded entirely in your browser &mdash; nothing is uploaded anywhere.
+    </div>
+  `;
+
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('file-input');
+  const status = document.getElementById('drop-status');
+
+  dropzone.addEventListener('click', () => fileInput.click());
+
+  dropzone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropzone.style.borderColor = 'var(--accent)';
+    dropzone.style.background = 'var(--highlight)';
+  });
+
+  dropzone.addEventListener('dragleave', () => {
+    dropzone.style.borderColor = 'var(--border)';
+    dropzone.style.background = 'var(--surface)';
+  });
+
+  dropzone.addEventListener('drop', async (e) => {
+    e.preventDefault();
+    dropzone.style.borderColor = 'var(--border)';
+    dropzone.style.background = 'var(--surface)';
+    const file = e.dataTransfer.files[0];
+    if (file) await handleFile(file, status);
+  });
+
+  fileInput.addEventListener('change', async () => {
+    const file = fileInput.files[0];
+    if (file) await handleFile(file, status);
+  });
+}
+
+async function handleFile(file, statusEl) {
+  statusEl.textContent = `Loading ${file.name} (${(file.size / 1024 / 1024).toFixed(1)} MB)...`;
+  try {
+    const buffer = await file.arrayBuffer();
+    await loadDatabase(buffer);
+    window.addEventListener('hashchange', route);
+    location.hash = '#/';
+    await route();
+  } catch (err) {
+    console.error('Load error:', err);
+    statusEl.textContent = `Error: ${err.message}`;
+    statusEl.style.color = '#c00';
+  }
+}
+
+// ── Helpers ──
+function escapeHtml(str) {
+  if (!str) return '';
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function formatDate(unixTimestamp) {
+  if (!unixTimestamp) return 'N/A';
+  const d = new Date(Number(unixTimestamp) * 1000);
+  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function formatDateTime(unixTimestamp) {
+  if (!unixTimestamp) return 'N/A';
+  const d = new Date(Number(unixTimestamp) * 1000);
+  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+
+function avatarUrl(avatar) {
+  if (!avatar) return '';
+  if (avatar === 'noavatar') return '';
+  if (avatar.startsWith('upload:')) {
+    return `${BASE}/data/uploads/${avatar.slice(7)}`;
+  }
+  // Gallery avatar (e.g. "biohazard3.gif")
+  if (avatar.match(/\.\w+$/)) {
+    return `${BASE}/data/uploads/${avatar}`;
+  }
+  return '';
+}
+
+// Emoticon image filename set, loaded from ibf_emoticons at boot
+let EMOTICON_FILES = new Set();
+
+function renderBBCode(html) {
+  if (!html) return '';
+  // Rewrite emoticon image URLs to local copies
+  let s = html;
+  s = s.replace(/<img\s+src=['"][^'"]*\/emoticons\/([^'"]+)['"]\s*[^>]*>/gi, (match, filename) => {
+    if (EMOTICON_FILES.has(filename)) {
+      return `<img src="${BASE}/data/emoticons/${filename}" alt="${filename}" style="vertical-align:middle">`;
+    }
+    return match;
+  });
+  s = s.replace(/\[b\](.*?)\[\/b\]/gi, '<b>$1</b>');
+  s = s.replace(/\[i\](.*?)\[\/i\]/gi, '<i>$1</i>');
+  s = s.replace(/\[u\](.*?)\[\/u\]/gi, '<u>$1</u>');
+  s = s.replace(/\[url=([^\]]+)\](.*?)\[\/url\]/gi, '<a href="$1" target="_blank" rel="noopener">$2</a>');
+  s = s.replace(/\[url\](.*?)\[\/url\]/gi, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  s = s.replace(/\[img\](.*?)\[\/img\]/gi, '<img src="$1" style="max-width:100%">');
+  s = s.replace(/\[quote\]/gi, '<blockquote style="border-left:3px solid #ccc;margin:8px 0;padding:4px 8px;background:#f0f0f0">');
+  s = s.replace(/\[\/quote\]/gi, '</blockquote>');
+  s = s.replace(/\[QUOTE\]/gi, '<blockquote style="border-left:3px solid #ccc;margin:8px 0;padding:4px 8px;background:#f0f0f0">');
+  s = s.replace(/\[\/QUOTE\]/gi, '</blockquote>');
+  s = s.replace(/\[code\](.*?)\[\/code\]/gis, '<pre style="background:#f0f0f0;padding:8px;border:1px solid #ccc">$1</pre>');
+  s = s.replace(/\[size=([^\]]+)\](.*?)\[\/size\]/gi, '<span style="font-size:$1">$2</span>');
+  s = s.replace(/\[color=([^\]]+)\](.*?)\[\/color\]/gi, '<span style="color:$1">$2</span>');
+  return s;
+}
+
+async function query(sql, ...params) {
+  const stmt = await conn.prepare(sql);
+  const result = await stmt.query(...params);
+  const rows = result.toArray().map(row => {
+    const obj = {};
+    for (const field of result.schema.fields) {
+      const val = row[field.name];
+      obj[field.name] = val;
+    }
+    return obj;
+  });
+  stmt.close();
+  return rows;
+}
+
+function paginate(totalItems, currentPage, perPage = 25) {
+  const totalPages = Math.ceil(totalItems / perPage);
+  if (totalPages <= 1) return '';
+  let html = '<div class="pagination">';
+  for (let i = 1; i <= totalPages; i++) {
+    if (i === currentPage) {
+      html += `<span class="current">${i}</span>`;
+    } else {
+      html += `<a href="javascript:void(0)" data-page="${i}">${i}</a>`;
+    }
+  }
+  html += '</div>';
+  return html;
+}
+
+// ── Layout ──
+function renderShell(content) {
+  return `
+    <header class="site-header">
+      <h1>Beachhead Archive <span>read-only</span></h1>
+    </header>
+    <nav>
+      <a href="#/">Forums</a>
+      <a href="#/members">Members</a>
+      <a href="#/stats">Stats</a>
+      <a href="#/calendar">Calendar</a>
+      <a href="#/about">About</a>
+      <a href="#/query">SQL</a>
+      <div class="search-box">
+        <input type="text" id="search-input" placeholder="Search posts...">
+        <button id="search-btn">Go</button>
+      </div>
+    </nav>
+    ${content}
+    <footer class="site-footer">
+      Beachhead Forum Archive &mdash; Originally hosted at beachheadonline.com (2003&ndash;2008)<br>
+      Powered by <a href="https://duckdb.org/docs/api/wasm/overview" target="_blank" rel="noopener">DuckDB-Wasm</a>
+    </footer>
+  `;
+}
+
+// ── Views ──
+
+async function viewForumIndex() {
+  const categories = await query("SELECT * FROM ibf_categories WHERE id > 0 ORDER BY position");
+  const forums = await query("SELECT * FROM ibf_forums ORDER BY position");
+
+  let html = '<div class="breadcrumb"><a href="#/">Beachhead Forums</a></div>';
+
+  for (const cat of categories) {
+    html += `<div class="cat-header">${escapeHtml(String(cat.name))}</div>`;
+    html += '<table class="forum-table"><tr><th>Forum</th><th class="num">Topics</th><th class="num">Posts</th><th class="date">Last Post</th></tr>';
+    const catForums = forums.filter(f => Number(f.category) === Number(cat.id));
+    for (const f of catForums) {
+      html += `<tr>
+        <td><a href="#/forum/${f.id}"><b>${escapeHtml(String(f.name))}</b></a><br><span style="font-size:8pt;color:var(--text-muted)">${escapeHtml(String(f.description || ''))}</span></td>
+        <td class="num">${f.topics ?? 0}</td>
+        <td class="num">${f.posts ?? 0}</td>
+        <td class="date">${formatDate(f.last_post)}<br>by ${escapeHtml(String(f.last_poster_name || ''))}</td>
+      </tr>`;
+    }
+    html += '</table>';
+  }
+
+  app.innerHTML = renderShell(html);
+}
+
+async function viewTopicList(forumId, page = 1) {
+  const perPage = 25;
+  const forum = (await query("SELECT * FROM ibf_forums WHERE id = ?", forumId))[0];
+  if (!forum) { app.innerHTML = renderShell('<p>Forum not found.</p>'); return; }
+
+  const totalTopics = Number((await query("SELECT count(*) as c FROM ibf_topics WHERE forum_id = ?", forumId))[0].c);
+  const offset = (page - 1) * perPage;
+  const topics = await query(
+    "SELECT t.*, m.name as starter_display FROM ibf_topics t LEFT JOIN ibf_members m ON CAST(t.starter_id AS INTEGER) = m.id WHERE t.forum_id = ? ORDER BY t.pinned DESC, t.last_post DESC LIMIT ? OFFSET ?",
+    forumId, perPage, offset
+  );
+
+  let html = `<div class="breadcrumb"><a href="#/">Forums</a> &rarr; <a href="#/forum/${forumId}">${escapeHtml(String(forum.name))}</a></div>`;
+  html += paginate(totalTopics, page, perPage);
+  html += '<table class="forum-table"><tr><th>Topic</th><th class="num">Replies</th><th class="num">Views</th><th class="date">Last Post</th></tr>';
+
+  for (const t of topics) {
+    const pinIcon = Number(t.pinned) ? '&#128204; ' : '';
+    const lockIcon = t.state === 'closed' ? '&#128274; ' : '';
+    html += `<tr>
+      <td>${pinIcon}${lockIcon}<a href="#/topic/${t.tid}">${escapeHtml(String(t.title))}</a><br>
+        <span style="font-size:8pt;color:var(--text-muted)">Started by ${escapeHtml(String(t.starter_name || t.starter_display || 'Unknown'))}, ${formatDate(t.start_date)}</span></td>
+      <td class="num">${t.posts ?? 0}</td>
+      <td class="num">${t.views ?? 0}</td>
+      <td class="date">${formatDate(t.last_post)}<br>by ${escapeHtml(String(t.last_poster_name || ''))}</td>
+    </tr>`;
+  }
+
+  html += '</table>';
+  html += paginate(totalTopics, page, perPage);
+
+  app.innerHTML = renderShell(html);
+  // Wire up pagination
+  app.querySelectorAll('.pagination a').forEach(a => {
+    a.addEventListener('click', () => {
+      location.hash = `#/forum/${forumId}?page=${a.dataset.page}`;
+    });
+  });
+}
+
+async function viewThread(topicId, page = 1) {
+  const perPage = 20;
+  const topic = (await query("SELECT * FROM ibf_topics WHERE tid = ?", topicId))[0];
+  if (!topic) { app.innerHTML = renderShell('<p>Topic not found.</p>'); return; }
+
+  const forum = (await query("SELECT * FROM ibf_forums WHERE id = ?", topic.forum_id))[0];
+  const totalPosts = Number((await query("SELECT count(*) as c FROM ibf_posts WHERE topic_id = ?", topicId))[0].c);
+  const offset = (page - 1) * perPage;
+  const posts = await query(
+    "SELECT p.*, m.avatar, m.signature, m.title as member_title, m.posts as member_posts, m.joined FROM ibf_posts p LEFT JOIN ibf_members m ON p.author_id = m.id WHERE p.topic_id = ? ORDER BY p.post_date ASC LIMIT ? OFFSET ?",
+    topicId, perPage, offset
+  );
+
+  let html = `<div class="breadcrumb"><a href="#/">Forums</a> &rarr; <a href="#/forum/${topic.forum_id}">${escapeHtml(String(forum?.name || ''))}</a> &rarr; ${escapeHtml(String(topic.title))}</div>`;
+  html += `<h2 style="margin:8px 0;font-size:13pt;color:var(--accent)">${escapeHtml(String(topic.title))}</h2>`;
+  html += paginate(totalPosts, page, perPage);
+
+  for (const p of posts) {
+    const avUrl = avatarUrl(p.avatar);
+    const avImg = avUrl ? `<img class="avatar" src="${avUrl}" alt="">` : '';
+
+    html += `<div class="post-container">
+      <div class="post-header">
+        <span>${formatDateTime(p.post_date)}</span>
+        <span>#${offset + posts.indexOf(p) + 1}</span>
+      </div>
+      <div class="post-body">
+        <div class="post-author">
+          ${avImg}
+          <div class="name">${escapeHtml(String(p.author_name || 'Guest'))}</div>
+          <div class="member-title">${escapeHtml(String(p.member_title || ''))}</div>
+          <div class="post-count">Posts: ${p.member_posts ?? '?'}</div>
+          <div class="post-count">Joined: ${formatDate(p.joined)}</div>
+        </div>
+        <div class="post-content">
+          <div>${renderBBCode(String(p.post || ''))}</div>
+          ${p.signature ? `<div class="signature">${renderBBCode(String(p.signature))}</div>` : ''}
+        </div>
+      </div>
+    </div>`;
+  }
+
+  html += paginate(totalPosts, page, perPage);
+
+  app.innerHTML = renderShell(html);
+  app.querySelectorAll('.pagination a').forEach(a => {
+    a.addEventListener('click', () => {
+      location.hash = `#/topic/${topicId}?page=${a.dataset.page}`;
+    });
+  });
+}
+
+async function viewMembers() {
+  const members = await query("SELECT * FROM ibf_members WHERE id > 0 ORDER BY posts DESC");
+
+  let html = '<div class="breadcrumb"><a href="#/">Forums</a> &rarr; Members</div>';
+  html += '<h2 style="margin:8px 0;font-size:13pt;color:var(--accent)">Members</h2>';
+  html += '<div style="border:1px solid var(--border);background:var(--surface)">';
+
+  for (const m of members) {
+    const avUrl = avatarUrl(m.avatar);
+    const avImg = avUrl ? `<img src="${avUrl}" alt="">` : '<div style="width:48px;height:48px;background:#ddd;display:inline-block"></div>';
+    html += `<div class="member-card">
+      ${avImg}
+      <div class="info">
+        <div class="name">${escapeHtml(String(m.name))}</div>
+        <div class="stats">
+          ${m.title ? escapeHtml(String(m.title)) + ' &middot; ' : ''}
+          ${Number(m.posts) || 0} posts &middot;
+          Joined ${formatDate(m.joined)}
+          ${m.location ? ' &middot; ' + escapeHtml(String(m.location)) : ''}
+        </div>
+      </div>
+    </div>`;
+  }
+
+  html += '</div>';
+  app.innerHTML = renderShell(html);
+}
+
+function renderHeatmap(dailyCounts, year) {
+  // Build a GitHub-style contribution heatmap SVG for a given year
+  const cellSize = 11;
+  const cellGap = 2;
+  const step = cellSize + cellGap;
+  const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  // Build date → count map
+  const countMap = {};
+  let maxCount = 0;
+  for (const r of dailyCounts) {
+    const key = `${r.yr}-${String(Number(r.mo)).padStart(2,'0')}-${String(Number(r.dy)).padStart(2,'0')}`;
+    const c = Number(r.cnt);
+    countMap[key] = c;
+    if (c > maxCount) maxCount = c;
+  }
+
+  // Generate all weeks of the year
+  const jan1 = new Date(year, 0, 1);
+  const dec31 = new Date(year, 11, 31);
+  // Start from the Sunday on or before Jan 1
+  const startDate = new Date(jan1);
+  startDate.setDate(startDate.getDate() - startDate.getDay());
+
+  const weeks = [];
+  let current = new Date(startDate);
+  while (current <= dec31 || current.getDay() !== 0) {
+    const weekDays = [];
+    for (let d = 0; d < 7; d++) {
+      weekDays.push(new Date(current));
+      current.setDate(current.getDate() + 1);
+    }
+    weeks.push(weekDays);
+    if (current > dec31 && current.getDay() === 0) break;
+  }
+
+  const svgWidth = weeks.length * step + 30;
+  const svgHeight = 7 * step + 30;
+
+  // Color scale (GitHub green)
+  function getColor(count) {
+    if (!count || count === 0) return '#ebedf0';
+    const ratio = count / maxCount;
+    if (ratio <= 0.25) return '#9be9a8';
+    if (ratio <= 0.5) return '#40c463';
+    if (ratio <= 0.75) return '#30a14e';
+    return '#216e39';
+  }
+
+  let svg = `<svg width="${svgWidth}" height="${svgHeight}" xmlns="http://www.w3.org/2000/svg" style="font-family:Verdana,sans-serif;font-size:9px;overflow:visible">`;
+
+  // Day labels
+  const dayLabels = ['','Mon','','Wed','','Fri',''];
+  for (let d = 0; d < 7; d++) {
+    if (dayLabels[d]) {
+      svg += `<text x="0" y="${d * step + 22}" fill="#767676" text-anchor="start" font-size="9">${dayLabels[d]}</text>`;
+    }
+  }
+
+  // Month labels
+  let lastMonth = -1;
+  for (let w = 0; w < weeks.length; w++) {
+    const mid = weeks[w][3] || weeks[w][0]; // Use Thursday or first day
+    const mo = mid.getMonth();
+    if (mo !== lastMonth && mid.getFullYear() === year) {
+      svg += `<text x="${w * step + 28}" y="8" fill="#767676" font-size="9">${monthNames[mo]}</text>`;
+      lastMonth = mo;
+    }
+  }
+
+  // Cells
+  for (let w = 0; w < weeks.length; w++) {
+    for (let d = 0; d < 7; d++) {
+      const date = weeks[w][d];
+      if (date.getFullYear() !== year) continue;
+      const key = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+      const count = countMap[key] || 0;
+      const color = getColor(count);
+      const x = w * step + 26;
+      const y = d * step + 13;
+      const title = `${date.toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'})}: ${count} post${count !== 1 ? 's' : ''}`;
+      svg += `<rect x="${x}" y="${y}" width="${cellSize}" height="${cellSize}" rx="2" fill="${color}"><title>${title}</title></rect>`;
+    }
+  }
+
+  // Legend
+  const legendX = svgWidth - 140;
+  const legendY = svgHeight + 4;
+  svg += `<text x="${legendX - 32}" y="${legendY + 9}" fill="#767676" font-size="9">Less</text>`;
+  const legendColors = ['#ebedf0', '#9be9a8', '#40c463', '#30a14e', '#216e39'];
+  for (let i = 0; i < legendColors.length; i++) {
+    svg += `<rect x="${legendX + i * 14}" y="${legendY}" width="${cellSize}" height="${cellSize}" rx="2" fill="${legendColors[i]}"/>`;
+  }
+  svg += `<text x="${legendX + 75}" y="${legendY + 9}" fill="#767676" font-size="9">More</text>`;
+
+  svg += '</svg>';
+  return svg;
+}
+
+async function viewStats() {
+  const stats = (await query("SELECT * FROM ibf_stats"))[0];
+  const members = await query("SELECT id, name, posts FROM ibf_members WHERE id > 0 ORDER BY posts DESC");
+
+  // Get all daily post counts
+  const dailyCounts = await query(`
+    SELECT
+      CAST(EXTRACT(YEAR FROM CAST(to_timestamp(post_date) AS TIMESTAMP)) AS INTEGER) as yr,
+      CAST(EXTRACT(MONTH FROM CAST(to_timestamp(post_date) AS TIMESTAMP)) AS INTEGER) as mo,
+      CAST(EXTRACT(DAY FROM CAST(to_timestamp(post_date) AS TIMESTAMP)) AS INTEGER) as dy,
+      count(*) as cnt
+    FROM ibf_posts
+    GROUP BY yr, mo, dy
+    ORDER BY yr, mo, dy
+  `);
+
+  // Per-member daily counts
+  const memberDailyCounts = await query(`
+    SELECT
+      author_id,
+      CAST(EXTRACT(YEAR FROM CAST(to_timestamp(post_date) AS TIMESTAMP)) AS INTEGER) as yr,
+      CAST(EXTRACT(MONTH FROM CAST(to_timestamp(post_date) AS TIMESTAMP)) AS INTEGER) as mo,
+      CAST(EXTRACT(DAY FROM CAST(to_timestamp(post_date) AS TIMESTAMP)) AS INTEGER) as dy,
+      count(*) as cnt
+    FROM ibf_posts
+    GROUP BY author_id, yr, mo, dy
+  `);
+
+  // Determine available years
+  const years = [...new Set(dailyCounts.map(r => Number(r.yr)))].sort();
+
+  let html = '<div class="breadcrumb"><a href="#/">Forums</a> &rarr; Stats</div>';
+  html += '<h2 style="margin:8px 0;font-size:13pt;color:var(--accent)">Forum Statistics</h2>';
+
+  // Summary boxes
+  html += '<div class="stats-grid">';
+  html += `<div class="stat-box"><div class="number">${stats.TOTAL_REPLIES}</div><div class="label">Total Posts</div></div>`;
+  html += `<div class="stat-box"><div class="number">${stats.TOTAL_TOPICS}</div><div class="label">Total Topics</div></div>`;
+  html += `<div class="stat-box"><div class="number">${stats.MEM_COUNT}</div><div class="label">Members</div></div>`;
+  html += `<div class="stat-box"><div class="number">${stats.MOST_COUNT}</div><div class="label">Most Online</div></div>`;
+  html += '</div>';
+
+  // ── Everyone heatmap ──
+  html += '<h3 style="margin:16px 0 8px;color:var(--accent)">Posting Activity</h3>';
+  html += '<div style="background:var(--surface);border:1px solid var(--border);padding:16px;margin-bottom:16px">';
+
+  // Year tabs
+  html += '<div class="heatmap-section" data-member="all">';
+  html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">';
+  const allYearTotal = dailyCounts.reduce((s, r) => s + Number(r.cnt), 0);
+  html += `<span style="font-size:10pt" class="heatmap-title">${allYearTotal} posts total</span>`;
+  html += '<div class="year-tabs" style="display:flex;gap:4px">';
+  for (const y of years) {
+    const cls = y === years[years.length - 1] ? 'year-tab active' : 'year-tab';
+    html += `<button class="${cls}" data-year="${y}" style="padding:2px 8px;font-size:8pt;cursor:pointer;border:1px solid var(--border);border-radius:3px;background:${y === years[years.length - 1] ? 'var(--accent)' : 'var(--surface)'};color:${y === years[years.length - 1] ? '#fff' : 'var(--text)'}">${y}</button>`;
+  }
+  html += '</div></div>';
+  html += `<div class="heatmap-container" style="overflow-x:auto">${renderHeatmap(dailyCounts, years[years.length - 1])}</div>`;
+  html += '</div></div>';
+
+  // ── Per-member heatmaps ──
+  html += '<h3 style="margin:16px 0 8px;color:var(--accent)">Activity by Member</h3>';
+
+  for (const m of members) {
+    const mCounts = memberDailyCounts.filter(r => Number(r.author_id) === Number(m.id));
+    if (mCounts.length === 0) continue;
+    const mYears = [...new Set(mCounts.map(r => Number(r.yr)))].sort();
+    const latestYear = mYears[mYears.length - 1];
+    const mTotal = mCounts.reduce((s, r) => s + Number(r.cnt), 0);
+
+    html += '<div style="background:var(--surface);border:1px solid var(--border);padding:12px 16px;margin-bottom:8px">';
+    html += `<div class="heatmap-section" data-member="${m.id}">`;
+    html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">';
+    html += `<span style="font-size:10pt"><b>${escapeHtml(String(m.name))}</b> &mdash; <span class="heatmap-title">${mTotal} posts</span></span>`;
+    html += '<div class="year-tabs" style="display:flex;gap:4px">';
+    for (const y of mYears) {
+      const isActive = y === latestYear;
+      html += `<button class="year-tab${isActive ? ' active' : ''}" data-year="${y}" style="padding:2px 8px;font-size:8pt;cursor:pointer;border:1px solid var(--border);border-radius:3px;background:${isActive ? 'var(--accent)' : 'var(--surface)'};color:${isActive ? '#fff' : 'var(--text)'}">${y}</button>`;
+    }
+    html += '</div></div>';
+    html += `<div class="heatmap-container" style="overflow-x:auto">${renderHeatmap(mCounts, latestYear)}</div>`;
+    html += '</div></div>';
+  }
+
+  // ── Top Posters table ──
+  html += '<h3 style="margin:16px 0 8px;color:var(--accent)">Top Posters</h3>';
+  html += '<table class="forum-table"><tr><th>Member</th><th class="num">Posts</th><th>Share</th></tr>';
+  const totalPosts = members.reduce((sum, m) => sum + Number(m.posts || 0), 0);
+  for (const m of members) {
+    const pct = totalPosts > 0 ? ((Number(m.posts) / totalPosts) * 100).toFixed(1) : 0;
+    const barWidth = totalPosts > 0 ? Math.round((Number(m.posts) / totalPosts) * 200) : 0;
+    html += `<tr>
+      <td><b>${escapeHtml(String(m.name))}</b></td>
+      <td class="num">${m.posts}</td>
+      <td><div style="background:var(--accent);height:14px;width:${barWidth}px;border-radius:2px;display:inline-block;vertical-align:middle"></div> ${pct}%</td>
+    </tr>`;
+  }
+  html += '</table>';
+
+  app.innerHTML = renderShell(html);
+
+  // Wire up year tab switching
+  app.querySelectorAll('.heatmap-section').forEach(section => {
+    const memberId = section.dataset.member;
+    const container = section.querySelector('.heatmap-container');
+    const tabs = section.querySelectorAll('.year-tab');
+    const titleEl = section.querySelector('.heatmap-title');
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const year = parseInt(tab.dataset.year, 10);
+        // Update active tab style
+        tabs.forEach(t => {
+          t.style.background = 'var(--surface)';
+          t.style.color = 'var(--text)';
+          t.classList.remove('active');
+        });
+        tab.style.background = 'var(--accent)';
+        tab.style.color = '#fff';
+        tab.classList.add('active');
+
+        // Render heatmap for selected year
+        const counts = memberId === 'all' ? dailyCounts : memberDailyCounts.filter(r => Number(r.author_id) === Number(memberId));
+        const yearCounts = counts.filter(r => Number(r.yr) === year);
+        const yearTotal = yearCounts.reduce((s, r) => s + Number(r.cnt), 0);
+        container.innerHTML = renderHeatmap(counts, year);
+        if (titleEl) {
+          titleEl.textContent = `${yearTotal} posts in ${year}`;
+        }
+      });
+    });
+  });
+}
+
+async function viewCalendar() {
+  const events = await query(`
+    SELECT e.*, m.name as user_name
+    FROM ibf_calendar_events e
+    LEFT JOIN ibf_members m ON e.userid = m.id
+    ORDER BY e.year DESC, e.month DESC, e.mday DESC
+  `);
+
+  let html = '<div class="breadcrumb"><a href="#/">Forums</a> &rarr; Calendar</div>';
+  html += '<h2 style="margin:8px 0;font-size:13pt;color:var(--accent)">Calendar Events</h2>';
+  html += '<table class="forum-table"><tr><th>Date</th><th>Event</th><th>By</th></tr>';
+
+  for (const e of events) {
+    const monthNames = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    html += `<tr>
+      <td style="white-space:nowrap">${monthNames[Number(e.month)]} ${e.mday}, ${e.year}</td>
+      <td><b>${escapeHtml(String(e.title))}</b><br><span style="font-size:8pt">${renderBBCode(String(e.event_text || ''))}</span></td>
+      <td>${escapeHtml(String(e.user_name || 'Unknown'))}</td>
+    </tr>`;
+  }
+
+  html += '</table>';
+  app.innerHTML = renderShell(html);
+}
+
+async function viewSearch(q, page = 1) {
+  const perPage = 25;
+  const offset = (page - 1) * perPage;
+  if (!q) {
+    app.innerHTML = renderShell('<div class="breadcrumb"><a href="#/">Forums</a> &rarr; Search</div><p style="padding:20px">Enter a search term above.</p>');
+    return;
+  }
+
+  const countResult = await query(
+    "SELECT count(*) as c FROM ibf_posts WHERE lower(post) LIKE '%' || lower(?) || '%'", q
+  );
+  const total = Number(countResult[0].c);
+
+  const results = await query(`
+    SELECT p.pid, p.post, p.author_name, p.post_date, p.topic_id,
+           t.title as topic_title, t.forum_id
+    FROM ibf_posts p
+    JOIN ibf_topics t ON p.topic_id = t.tid
+    WHERE lower(p.post) LIKE '%' || lower(?) || '%'
+    ORDER BY p.post_date DESC
+    LIMIT ? OFFSET ?
+  `, q, perPage, offset);
+
+  let html = `<div class="breadcrumb"><a href="#/">Forums</a> &rarr; Search: "${escapeHtml(q)}"</div>`;
+  html += `<p style="padding:8px 0;font-size:9pt">${total} result${total !== 1 ? 's' : ''} found.</p>`;
+  html += paginate(total, page, perPage);
+
+  for (const r of results) {
+    let snippet = String(r.post || '').replace(/<[^>]+>/g, '');
+    const idx = snippet.toLowerCase().indexOf(q.toLowerCase());
+    if (idx > 50) snippet = '...' + snippet.slice(idx - 50);
+    if (snippet.length > 300) snippet = snippet.slice(0, 300) + '...';
+    // Highlight
+    const re = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+    snippet = escapeHtml(snippet).replace(re, '<mark>$1</mark>');
+
+    html += `<div class="search-result">
+      <div class="title"><a href="#/topic/${r.topic_id}">${escapeHtml(String(r.topic_title))}</a></div>
+      <div class="meta">by ${escapeHtml(String(r.author_name || 'Guest'))} &middot; ${formatDateTime(r.post_date)}</div>
+      <div class="snippet">${snippet}</div>
+    </div>`;
+  }
+
+  html += paginate(total, page, perPage);
+
+  app.innerHTML = renderShell(html);
+  document.getElementById('search-input').value = q;
+  app.querySelectorAll('.pagination a').forEach(a => {
+    a.addEventListener('click', () => {
+      location.hash = `#/search?q=${encodeURIComponent(q)}&page=${a.dataset.page}`;
+    });
+  });
+}
+
+function viewAbout() {
+  const html = `
+    <div class="breadcrumb"><a href="#/">Forums</a> &rarr; About</div>
+    <h2 style="margin:8px 0;font-size:13pt;color:var(--accent)">About This Archive</h2>
+    <div class="about-content">
+      <h2>What is this?</h2>
+      <p>This is a read-only archive of the <b>Beachhead Online</b> forum, originally hosted at
+      <code>beachheadonline.com</code> from 2003 to 2008. The forum was a private community space shared
+      among friends &mdash; Peter, Tommy, Max, Amarnath, Steph, Justine, and Jeremy &mdash; running
+      <b>Invision Power Board 1.x</b> on a shared cPanel server.</p>
+
+      <p>The server also hosted several other projects: a lending tracker ("iJew"/lnd_*), a media catalog
+      (OpenDB), shared notes, and the Coral Academic System project.</p>
+
+      <h2>How was this built?</h2>
+      <p>This archive was created in February 2026 by Peter with the help of <b>Claude</b> (Anthropic's AI assistant)
+      using <b>Claude Code</b>, an AI-powered CLI development tool. The entire project &mdash; from MySQL dump
+      parsing to this web interface &mdash; was built in a single Claude Code session.</p>
+
+      <p>The process:</p>
+      <ul>
+        <li><b>Source data:</b> A full cPanel backup from September 2024 containing a MySQL dump of the
+        <code>beachhea_members</code> database (~4.5MB SQL file)</li>
+        <li><b>Conversion:</b> A Python script (<code>scripts/convert.py</code>) parses the MySQL dump,
+        converts table schemas from MySQL types to DuckDB-compatible types, extracts all row data,
+        and strips sensitive fields (password hashes, email addresses, IP addresses)</li>
+        <li><b>Database:</b> All forum data is stored in a single <code>beachhead.duckdb</code> file
+        (DuckDB, a fast analytical database)</li>
+        <li><b>Frontend:</b> This single-page application loads a <code>.duckdb</code> file via
+        drag-and-drop, then queries it entirely in your browser using
+        <a href="https://duckdb.org/docs/api/wasm/overview" target="_blank" rel="noopener">DuckDB-Wasm</a> &mdash;
+        nothing is uploaded, everything runs client-side</li>
+        <li><b>Privacy:</b> Private messages were excluded entirely. Password hashes, emails, and IP addresses
+        were stripped during conversion. The database file is shared privately and loaded via drag-and-drop
+        &mdash; it never lives on a public server</li>
+        <li><b>Hosting:</b> Static files on GitHub Pages &mdash; no server, no database server, no API.
+        Everything runs in your browser</li>
+      </ul>
+
+      <h2>Tech stack</h2>
+      <ul>
+        <li><b>DuckDB-Wasm</b> &mdash; SQL database engine compiled to WebAssembly, running in-browser</li>
+        <li><b>Python + DuckDB</b> &mdash; MySQL dump parsing and database creation (PEP 723 inline script with <code>uv run</code>)</li>
+        <li><b>GitHub Pages</b> &mdash; Static hosting</li>
+        <li><b>Claude Code</b> &mdash; AI pair programming for the entire build</li>
+      </ul>
+
+      <h2>Data preserved</h2>
+      <ul>
+        <li><b>8,478</b> forum posts across <b>651</b> topics</li>
+        <li><b>3</b> forums in <b>2</b> categories</li>
+        <li><b>7</b> members (+ Guest)</li>
+        <li><b>56</b> calendar events</li>
+        <li><b>5</b> polls with <b>29</b> votes</li>
+        <li>Lending tracker data, media catalog, and shared notes</li>
+        <li>Member avatars and post attachments</li>
+      </ul>
+
+      <h2>Using the database locally</h2>
+      <p>The <code>beachhead.duckdb</code> file can also be queried locally with the
+      <a href="https://duckdb.org/docs/installation/" target="_blank" rel="noopener">DuckDB CLI</a>:</p>
+      <p style="font-size:8.5pt;color:var(--text-muted)"><code>duckdb beachhead.duckdb "SELECT name, posts FROM ibf_members ORDER BY posts DESC"</code></p>
+
+      <h2>Source code</h2>
+      <p>The source code for this archive is available at
+      <a href="https://github.com/pr1001/beachhead-forum" target="_blank" rel="noopener">github.com/pr1001/beachhead-forum</a>.</p>
+    </div>
+  `;
+  app.innerHTML = renderShell(html);
+}
+
+const PRESET_QUERIES = [
+  {
+    label: "All tables and row counts",
+    sql: `SELECT table_name, estimated_size
+FROM duckdb_tables()
+ORDER BY table_name`
+  },
+  {
+    label: "Who posted the most each year?",
+    sql: `SELECT
+  CAST(EXTRACT(YEAR FROM CAST(to_timestamp(post_date) AS TIMESTAMP)) AS INTEGER) as year,
+  author_name,
+  count(*) as posts
+FROM ibf_posts
+GROUP BY year, author_name
+ORDER BY year, posts DESC`
+  },
+  {
+    label: "Longest threads (most replies)",
+    sql: `SELECT t.tid, t.title, t.posts as replies, t.views,
+  t.starter_name, t.last_poster_name
+FROM ibf_topics t
+ORDER BY t.posts DESC
+LIMIT 25`
+  },
+  {
+    label: "Most active days ever",
+    sql: `SELECT
+  CAST(CAST(to_timestamp(post_date) AS TIMESTAMP) AS DATE) as day,
+  count(*) as posts,
+  count(DISTINCT author_id) as unique_posters
+FROM ibf_posts
+GROUP BY day
+ORDER BY posts DESC
+LIMIT 25`
+  },
+  {
+    label: "Posts mentioning 'Warhammer'",
+    sql: `SELECT p.pid, p.author_name,
+  CAST(CAST(to_timestamp(p.post_date) AS TIMESTAMP) AS DATE) as date,
+  t.title as topic,
+  LEFT(regexp_replace(p.post, '<[^>]+>', '', 'g'), 200) as snippet
+FROM ibf_posts p
+JOIN ibf_topics t ON p.topic_id = t.tid
+WHERE lower(p.post) LIKE '%warhammer%'
+ORDER BY p.post_date DESC`
+  },
+  {
+    label: "All lending transactions",
+    sql: `SELECT t.id, u.name as user,
+  i.name as item, t.type, t.amount,
+  CAST(CAST(to_timestamp(t.date) AS TIMESTAMP) AS DATE) as date
+FROM lnd_transactions t
+LEFT JOIN lnd_users u ON t.user_id = u.id
+LEFT JOIN lnd_items i ON t.item_id = i.id
+ORDER BY t.date DESC`
+  },
+  {
+    label: "Media catalog (OpenDB items)",
+    sql: `SELECT i.id, i.title, it.description as type
+FROM opendb_item i
+LEFT JOIN opendb_s_item_type it ON i.s_item_type = it.s_item_type
+ORDER BY i.title
+LIMIT 50`
+  },
+  {
+    label: "Calendar events timeline",
+    sql: `SELECT e.year, e.month, e.mday,
+  e.title, m.name as created_by,
+  LEFT(regexp_replace(e.event_text, '<[^>]+>', '', 'g'), 120) as description
+FROM ibf_calendar_events e
+LEFT JOIN ibf_members m ON e.userid = m.id
+ORDER BY e.year, e.month, e.mday`
+  },
+  {
+    label: "Average post length by member",
+    sql: `SELECT author_name,
+  count(*) as posts,
+  CAST(avg(length(post)) AS INTEGER) as avg_chars,
+  CAST(max(length(post)) AS INTEGER) as longest_post
+FROM ibf_posts
+WHERE author_id > 0
+GROUP BY author_name
+ORDER BY avg_chars DESC`
+  },
+  {
+    label: "Shared notes",
+    sql: `SELECT * FROM notes ORDER BY id`
+  },
+  {
+    label: "Poll results",
+    sql: `SELECT p.pid, p.poll_question, p.choices, p.votes,
+  t.title as topic
+FROM ibf_polls p
+LEFT JOIN ibf_topics t ON p.tid = t.tid`
+  },
+  {
+    label: "Describe ibf_posts table",
+    sql: `DESCRIBE ibf_posts`
+  },
+];
+
+async function viewQuery(initialSql) {
+  const sql = initialSql || PRESET_QUERIES[0].sql;
+
+  let html = '<div class="breadcrumb"><a href="#/">Forums</a> &rarr; SQL Console</div>';
+  html += '<h2 style="margin:8px 0;font-size:13pt;color:var(--accent)">SQL Console</h2>';
+
+  // Presets
+  html += '<div style="margin-bottom:8px;font-size:9pt">';
+  html += '<label style="font-weight:bold;margin-right:6px">Presets:</label>';
+  html += '<select id="query-presets" style="font-size:9pt;padding:2px 4px;max-width:300px">';
+  html += '<option value="">-- choose a query --</option>';
+  for (let i = 0; i < PRESET_QUERIES.length; i++) {
+    html += `<option value="${i}">${escapeHtml(PRESET_QUERIES[i].label)}</option>`;
+  }
+  html += '</select>';
+  html += '</div>';
+
+  // SQL textarea
+  html += `<textarea id="query-sql" style="width:100%;height:120px;font-family:monospace;font-size:9pt;padding:8px;border:1px solid var(--border);border-radius:3px;resize:vertical">${escapeHtml(sql)}</textarea>`;
+  html += '<div style="margin:8px 0;display:flex;gap:8px;align-items:center">';
+  html += '<button id="query-run" style="padding:4px 16px;font-size:9pt;cursor:pointer;background:var(--accent);color:#fff;border:1px solid #234;border-radius:3px;font-weight:bold">Run Query</button>';
+  html += '<span id="query-status" style="font-size:8pt;color:var(--text-muted)">Ctrl+Enter to run</span>';
+  html += '</div>';
+
+  // Results area
+  html += '<div id="query-results" style="margin-top:8px;overflow-x:auto"></div>';
+
+  app.innerHTML = renderShell(html);
+
+  const textarea = document.getElementById('query-sql');
+  const runBtn = document.getElementById('query-run');
+  const presetsSelect = document.getElementById('query-presets');
+  const resultsDiv = document.getElementById('query-results');
+  const statusSpan = document.getElementById('query-status');
+
+  async function runQuery() {
+    const sql = textarea.value.trim();
+    if (!sql) return;
+    statusSpan.textContent = 'Running...';
+    resultsDiv.innerHTML = '';
+
+    try {
+      const t0 = performance.now();
+      const stmt = await conn.prepare(sql);
+      const result = await stmt.query();
+      const elapsed = ((performance.now() - t0)).toFixed(1);
+
+      const rows = result.toArray();
+      const fields = result.schema.fields;
+      const numRows = rows.length;
+
+      statusSpan.textContent = `${numRows} row${numRows !== 1 ? 's' : ''} in ${elapsed}ms`;
+
+      if (numRows === 0) {
+        resultsDiv.innerHTML = '<p style="padding:8px;color:var(--text-muted);font-size:9pt">No results.</p>';
+        stmt.close();
+        return;
+      }
+
+      // Cap displayed rows
+      const displayRows = rows.slice(0, 500);
+      const truncated = numRows > 500;
+
+      let table = '<table class="forum-table" style="font-size:8.5pt"><tr>';
+      for (const f of fields) {
+        table += `<th>${escapeHtml(f.name)}</th>`;
+      }
+      table += '</tr>';
+
+      for (const row of displayRows) {
+        table += '<tr>';
+        for (const f of fields) {
+          let val = row[f.name];
+          if (val === null || val === undefined) {
+            table += '<td style="color:#999;font-style:italic">NULL</td>';
+          } else {
+            let s = String(val);
+            if (s.length > 200) s = s.slice(0, 200) + '...';
+            table += `<td>${escapeHtml(s)}</td>`;
+          }
+        }
+        table += '</tr>';
+      }
+      table += '</table>';
+      if (truncated) {
+        table += `<p style="font-size:8pt;color:var(--text-muted);padding:4px">Showing first 500 of ${numRows} rows.</p>`;
+      }
+
+      resultsDiv.innerHTML = table;
+      stmt.close();
+    } catch (err) {
+      statusSpan.textContent = 'Error';
+      resultsDiv.innerHTML = `<div style="padding:10px;background:#fff0f0;border:1px solid #fcc;border-radius:3px;font-size:9pt;color:#c00;white-space:pre-wrap">${escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  // Run initial query
+  await runQuery();
+
+  // Event handlers
+  runBtn.addEventListener('click', runQuery);
+  textarea.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      runQuery();
+    }
+  });
+  presetsSelect.addEventListener('change', () => {
+    const idx = presetsSelect.value;
+    if (idx !== '') {
+      textarea.value = PRESET_QUERIES[parseInt(idx, 10)].sql;
+      runQuery();
+    }
+  });
+}
+
+// ── Router ──
+function parseHash() {
+  const hash = location.hash.slice(1) || '/';
+  const [path, qs] = hash.split('?');
+  const params = new URLSearchParams(qs || '');
+  return { path, params };
+}
+
+async function route() {
+  const { path, params } = parseHash();
+  const page = parseInt(params.get('page') || '1', 10);
+
+  try {
+    if (path === '/' || path === '') {
+      await viewForumIndex();
+    } else if (path.match(/^\/forum\/(\d+)$/)) {
+      const forumId = parseInt(path.match(/^\/forum\/(\d+)$/)[1], 10);
+      await viewTopicList(forumId, page);
+    } else if (path.match(/^\/topic\/(\d+)$/)) {
+      const topicId = parseInt(path.match(/^\/topic\/(\d+)$/)[1], 10);
+      await viewThread(topicId, page);
+    } else if (path === '/members') {
+      await viewMembers();
+    } else if (path === '/stats') {
+      await viewStats();
+    } else if (path === '/calendar') {
+      await viewCalendar();
+    } else if (path === '/search') {
+      await viewSearch(params.get('q') || '', page);
+    } else if (path === '/about') {
+      viewAbout();
+    } else if (path === '/query') {
+      await viewQuery(params.get('sql') || '');
+    } else {
+      app.innerHTML = renderShell('<p style="padding:20px">Page not found.</p>');
+    }
+  } catch (err) {
+    console.error('Route error:', err);
+    app.innerHTML = renderShell(`<p style="padding:20px;color:red">Error: ${escapeHtml(err.message)}</p>`);
+  }
+
+  // Wire up search
+  const searchInput = document.getElementById('search-input');
+  const searchBtn = document.getElementById('search-btn');
+  if (searchInput && searchBtn) {
+    const doSearch = () => {
+      const q = searchInput.value.trim();
+      if (q) location.hash = `#/search?q=${encodeURIComponent(q)}`;
+    };
+    searchBtn.addEventListener('click', doSearch);
+    searchInput.addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+  }
+}
+
+// ── Boot ──
+async function boot() {
+  try {
+    await initEngine();
+    showDropZone();
+  } catch (err) {
+    console.error('Boot error:', err);
+    app.innerHTML = `<div style="padding:40px;text-align:center;color:red">
+      <h2>Failed to initialize DuckDB</h2>
+      <p>${escapeHtml(err.message)}</p>
+      <p style="font-size:9pt;margin-top:8px">Check the browser console for details.</p>
+    </div>`;
+  }
+}
+
+boot();
+</script>
+</body>
+</html>
